@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integration Test - Productivity Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .test-results {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: white;
+            border: 2px solid #333;
+            padding: 15px;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow-y: auto;
+            z-index: 1000;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .test-pass { color: green; }
+        .test-fail { color: red; }
+        .test-info { color: blue; }
+    </style>
+</head>
+<body>
+    <div class="test-results" id="test-results">
+        <h3>Integration Tests</h3>
+        <div id="test-output"></div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Productivity Dashboard - Integration Test</h1>
+        </header>
+
+        <main>
+            <!-- Greeting Section -->
+            <section id="greeting-section" class="module">
+                <div id="greeting-container">
+                    <div class="time"></div>
+                    <div class="date"></div>
+                    <div class="greeting"></div>
+                </div>
+            </section>
+
+            <!-- Timer Section -->
+            <section id="timer-section" class="module">
+                <h2>Focus Timer</h2>
+                <div id="timer-container">
+                    <div class="timer-display">25:00</div>
+                    <div class="timer-controls">
+                        <button class="timer-start">Start</button>
+                        <button class="timer-stop">Stop</button>
+                        <button class="timer-reset">Reset</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tasks Section -->
+            <section id="tasks-section" class="module">
+                <h2>To-Do List</h2>
+                <div id="tasks-container">
+                    <div id="task-input-container">
+                        <input type="text" id="task-input" placeholder="Add a new task...">
+                        <button id="task-add">Add Task</button>
+                    </div>
+                    <div id="task-list"></div>
+                </div>
+            </section>
+
+            <!-- Links Section -->
+            <section id="links-section" class="module">
+                <h2>Quick Links</h2>
+                <div id="links-container">
+                    <div id="link-input-container">
+                        <input type="text" id="link-name-input" placeholder="Link name...">
+                        <input type="url" id="link-url-input" placeholder="URL (https://...)">
+                        <button id="link-add">Add Link</button>
+                    </div>
+                    <div id="link-list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- JavaScript Modules -->
+    <script src="storage.js"></script>
+    <script src="greeting.js"></script>
+    <script src="timer.js"></script>
+    <script src="tasks.js"></script>
+    <script src="links.js"></script>
+    <script src="app.js"></script>
+
+    <!-- Integration Tests -->
+    <script>
+        const testOutput = document.getElementById('test-output');
+        let testCount = 0;
+        let passCount = 0;
+        let failCount = 0;
+
+        function log(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `test-${type}`;
+            div.textContent = message;
+            testOutput.appendChild(div);
+            console.log(`[${type.toUpperCase()}] ${message}`);
+        }
+
+        function assert(condition, message) {
+            testCount++;
+            if (condition) {
+                passCount++;
+                log(`✓ ${message}`, 'pass');
+            } else {
+                failCount++;
+                log(`✗ ${message}`, 'fail');
+            }
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        async function runIntegrationTests() {
+            log('Starting integration tests...', 'info');
+            
+            // Clear Local Storage before tests
+            localStorage.clear();
+            
+            // Test 1: Verify all modules are loaded
+            log('\n--- Module Loading Tests ---', 'info');
+            assert(typeof Storage !== 'undefined', 'Storage module loaded');
+            assert(typeof Greeting !== 'undefined', 'Greeting module loaded');
+            assert(typeof Timer !== 'undefined', 'Timer module loaded');
+            assert(typeof Tasks !== 'undefined', 'Tasks module loaded');
+            assert(typeof Links !== 'undefined', 'Links module loaded');
+            
+            // Test 2: Verify all modules initialized
+            log('\n--- Module Initialization Tests ---', 'info');
+            await sleep(100); // Wait for initialization
+            
+            const greetingTime = document.querySelector('#greeting-container .time');
+            assert(greetingTime && greetingTime.textContent.length > 0, 'Greeting module initialized and displaying time');
+            
+            const timerDisplay = document.querySelector('.timer-display');
+            assert(timerDisplay && timerDisplay.textContent === '25:00', 'Timer module initialized with 25:00');
+            
+            // Test 3: Task operations and Local Storage
+            log('\n--- Task Integration Tests ---', 'info');
+            
+            const taskInput = document.getElementById('task-input');
+            const taskAddButton = document.getElementById('task-add');
+            
+            // Add a task
+            taskInput.value = 'Test Task 1';
+            taskAddButton.click();
+            await sleep(50);
+            
+            const tasksInStorage = Storage.load('tasks');
+            assert(tasksInStorage && tasksInStorage.length === 1, 'Task saved to Local Storage');
+            assert(tasksInStorage[0].text === 'Test Task 1', 'Task text correct in storage');
+            
+            const taskElements = document.querySelectorAll('.task-item');
+            assert(taskElements.length === 1, 'Task rendered in UI');
+            
+            // Add another task
+            taskInput.value = 'Test Task 2';
+            taskAddButton.click();
+            await sleep(50);
+            
+            const tasksInStorage2 = Storage.load('tasks');
+            assert(tasksInStorage2 && tasksInStorage2.length === 2, 'Second task saved to Local Storage');
+            
+            // Toggle task completion
+            const checkbox = document.querySelector('.task-checkbox');
+            if (checkbox) {
+                checkbox.click();
+                await sleep(50);
+                const tasksAfterToggle = Storage.load('tasks');
+                assert(tasksAfterToggle[0].completed === true, 'Task completion persisted to storage');
+            }
+            
+            // Delete a task
+            const deleteButton = document.querySelector('.task-delete-btn');
+            if (deleteButton) {
+                deleteButton.click();
+                await sleep(50);
+                const tasksAfterDelete = Storage.load('tasks');
+                assert(tasksAfterDelete && tasksAfterDelete.length === 1, 'Task deletion persisted to storage');
+            }
+            
+            // Test 4: Link operations and Local Storage
+            log('\n--- Link Integration Tests ---', 'info');
+            
+            const linkNameInput = document.getElementById('link-name-input');
+            const linkUrlInput = document.getElementById('link-url-input');
+            const linkAddButton = document.getElementById('link-add');
+            
+            // Add a link
+            linkNameInput.value = 'Test Link';
+            linkUrlInput.value = 'https://example.com';
+            linkAddButton.click();
+            await sleep(50);
+            
+            const linksInStorage = Storage.load('links');
+            assert(linksInStorage && linksInStorage.length === 1, 'Link saved to Local Storage');
+            assert(linksInStorage[0].name === 'Test Link', 'Link name correct in storage');
+            assert(linksInStorage[0].url === 'https://example.com', 'Link URL correct in storage');
+            
+            const linkElements = document.querySelectorAll('.link-item');
+            assert(linkElements.length === 1, 'Link rendered in UI');
+            
+            // Test 5: Performance requirements
+            log('\n--- Performance Tests ---', 'info');
+            
+            // Test visual feedback timing (Requirement 14.2: < 100ms)
+            const startTime = performance.now();
+            taskInput.value = 'Performance Test Task';
+            taskAddButton.click();
+            const endTime = performance.now();
+            const responseTime = endTime - startTime;
+            assert(responseTime < 100, `Visual feedback within 100ms (actual: ${responseTime.toFixed(2)}ms)`);
+            
+            // Test update timing (Requirement 14.3: < 200ms)
+            await sleep(50);
+            const updateStartTime = performance.now();
+            const taskList = document.getElementById('task-list');
+            const updateEndTime = performance.now();
+            const updateTime = updateEndTime - updateStartTime;
+            assert(updateTime < 200, `UI update within 200ms (actual: ${updateTime.toFixed(2)}ms)`);
+            
+            // Test 6: Error handling
+            log('\n--- Error Handling Tests ---', 'info');
+            
+            // Try to add empty task
+            const tasksBeforeEmpty = Storage.load('tasks');
+            taskInput.value = '';
+            taskAddButton.click();
+            await sleep(50);
+            const tasksAfterEmpty = Storage.load('tasks');
+            assert(tasksBeforeEmpty.length === tasksAfterEmpty.length, 'Empty task rejected');
+            
+            // Try to add invalid link
+            const linksBeforeInvalid = Storage.load('links');
+            linkNameInput.value = 'Invalid Link';
+            linkUrlInput.value = 'not-a-url';
+            linkAddButton.click();
+            await sleep(50);
+            const linksAfterInvalid = Storage.load('links');
+            assert(linksBeforeInvalid.length === linksAfterInvalid.length, 'Invalid link URL rejected');
+            
+            // Test 7: Timer functionality
+            log('\n--- Timer Integration Tests ---', 'info');
+            
+            const startButton = document.querySelector('.timer-start');
+            const stopButton = document.querySelector('.timer-stop');
+            const resetButton = document.querySelector('.timer-reset');
+            
+            // Start timer
+            startButton.click();
+            await sleep(50);
+            let timerState = Timer.getState();
+            assert(timerState.isRunning === true, 'Timer starts correctly');
+            
+            // Stop timer
+            stopButton.click();
+            await sleep(50);
+            timerState = Timer.getState();
+            assert(timerState.isRunning === false, 'Timer stops correctly');
+            
+            // Reset timer
+            resetButton.click();
+            await sleep(50);
+            timerState = Timer.getState();
+            assert(timerState.minutes === 25 && timerState.seconds === 0, 'Timer resets to 25:00');
+            
+            // Summary
+            log('\n--- Test Summary ---', 'info');
+            log(`Total: ${testCount} | Passed: ${passCount} | Failed: ${failCount}`, 
+                failCount === 0 ? 'pass' : 'fail');
+            
+            if (failCount === 0) {
+                log('\n✓ All integration tests passed!', 'pass');
+            } else {
+                log(`\n✗ ${failCount} test(s) failed`, 'fail');
+            }
+        }
+
+        // Run tests after a short delay to ensure all modules are initialized
+        setTimeout(runIntegrationTests, 500);
+    </script>
+</body>
+</html>

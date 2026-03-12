@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Productivity Dashboard</h1>
+            <button id="theme-toggle" class="theme-btn" aria-label="Toggle Theme">🌙 Dark Mode</button>
+        </header>
+
+        <main>
+            <section id="greeting-section" class="module" aria-label="Greeting and Time Display">
+                <div id="greeting-container">
+                    <div id="time-display" class="time" role="timer" aria-live="polite"></div>
+                    <div id="date-display" class="date"></div>
+                    <div id="greeting-message" class="greeting"></div>
+                    
+                    <div id="name-input-container" style="margin-top: 15px; display: flex; justify-content: center; gap: 10px;">
+                        <input type="text" id="user-name-input" placeholder="What's your name?" aria-label="Your name" style="max-width: 200px;">
+                        <button id="save-name-btn">Save Name</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="timer-section" class="module" aria-label="Focus Timer">
+                <h2>Focus Timer</h2>
+                <div id="timer-container">
+                    
+                    <div id="timer-settings" style="display: flex; justify-content: center; gap: 10px; margin-bottom: 10px; align-items: center;">
+                        <label for="pomo-time-input" style="font-size: 14px;">Mins:</label>
+                        <input type="number" id="pomo-time-input" value="25" min="1" max="120" style="width: 70px;">
+                        <button id="save-time-btn">Set Time</button>
+                    </div>
+
+                    <div id="timer-display" class="timer-display" role="timer" aria-live="polite">25:00</div>
+                    <div id="timer-controls" class="timer-controls">
+                        <button class="timer-start" aria-label="Start timer">Start</button>
+                        <button class="timer-stop" aria-label="Stop timer">Stop</button>
+                        <button class="timer-reset" aria-label="Reset timer">Reset</button>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tasks-section" class="module" aria-label="To-Do List">
+                <h2>To-Do List</h2>
+                <div id="tasks-container">
+                    <div id="task-input-container">
+                        <input type="text" id="task-input" placeholder="Add a new task..." aria-label="New task text">
+                        <button id="task-add" aria-label="Add task">Add Task</button>
+                    </div>
+                    <div id="task-list" role="list" aria-label="Task list"></div>
+                </div>
+            </section>
+
+            <section id="links-section" class="module" aria-label="Quick Links">
+                <h2>Quick Links</h2>
+                <div id="links-container">
+                    <div id="link-input-container">
+                        <input type="text" id="link-name-input" placeholder="Link name..." aria-label="Link name">
+                        <input type="url" id="link-url-input" placeholder="URL (https://...)" aria-label="Link URL">
+                        <button id="link-add" aria-label="Add link">Add Link</button>
+                    </div>
+                    <div id="link-list" role="list" aria-label="Quick links list"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script src="storage.js"></script>
+    <script src="greeting.js"></script>
+    <script src="timer.js"></script>
+    <script src="tasks.js"></script>
+    <script src="links.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

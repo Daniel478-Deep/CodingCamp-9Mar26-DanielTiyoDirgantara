@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Links Module Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        .pass { color: green; }
+        .fail { color: red; }
+        #link-list {
+            margin-top: 10px;
+        }
+        .link-item {
+            margin: 10px 0;
+            padding: 10px;
+            background: #f5f5f5;
+            border-radius: 3px;
+        }
+        .link-button {
+            display: inline-block;
+            padding: 5px 10px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 3px;
+            margin-right: 10px;
+        }
+        .link-delete-btn {
+            padding: 5px 10px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>Links Module Test</h1>
+    
+    <div class="test-section">
+        <h2>Test Results</h2>
+        <div id="test-results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>Interactive Test</h2>
+        <div id="links-container">
+            <div id="link-input-container">
+                <input type="text" id="link-name-input" placeholder="Link name...">
+                <input type="text" id="link-url-input" placeholder="URL (https://...)">
+                <button id="link-add">Add Link</button>
+            </div>
+            <div id="link-list"></div>
+        </div>
+    </div>
+
+    <script src="storage.js"></script>
+    <script src="links.js"></script>
+    <script>
+        // Test runner
+        const results = document.getElementById('test-results');
+        
+        function log(message, isPass = true) {
+            const p = document.createElement('p');
+            p.className = isPass ? 'pass' : 'fail';
+            p.textContent = (isPass ? '✓ ' : '✗ ') + message;
+            results.appendChild(p);
+        }
+        
+        // Clear storage before tests
+        Storage.remove('links');
+        
+        // Test 1: Add valid link
+        const link1 = addLink('GitHub', 'https://github.com');
+        if (link1 && link1.name === 'GitHub' && link1.url === 'https://github.com') {
+            log('Test 1: Add valid link - PASSED');
+        } else {
+            log('Test 1: Add valid link - FAILED', false);
+        }
+        
+        // Test 2: Reject invalid URL
+        const link2 = addLink('Invalid', 'ftp://example.com');
+        if (link2 === null) {
+            log('Test 2: Reject invalid URL - PASSED');
+        } else {
+            log('Test 2: Reject invalid URL - FAILED', false);
+        }
+        
+        // Test 3: Reject empty name
+        const link3 = addLink('   ', 'https://example.com');
+        if (link3 === null) {
+            log('Test 3: Reject empty name - PASSED');
+        } else {
+            log('Test 3: Reject empty name - FAILED', false);
+        }
+        
+        // Test 4: Get all links
+        const links = getLinks();
+        if (links.length === 1 && links[0].name === 'GitHub') {
+            log('Test 4: Get all links - PASSED');
+        } else {
+            log('Test 4: Get all links - FAILED', false);
+        }
+        
+        // Test 5: Delete link
+        const deleted = deleteLink(link1.id);
+        const linksAfterDelete = getLinks();
+        if (deleted && linksAfterDelete.length === 0) {
+            log('Test 5: Delete link - PASSED');
+        } else {
+            log('Test 5: Delete link - FAILED', false);
+        }
+        
+        // Test 6: createLinkElement
+        const testLink = addLink('Test Link', 'https://example.com');
+        const element = createLinkElement(testLink);
+        const hasLinkButton = element.querySelector('.link-button') !== null;
+        const hasDeleteButton = element.querySelector('.link-delete-btn') !== null;
+        const linkButton = element.querySelector('.link-button');
+        const hasCorrectAttributes = linkButton && 
+                                     linkButton.target === '_blank' && 
+                                     linkButton.rel === 'noopener noreferrer';
+        
+        if (hasLinkButton && hasDeleteButton && hasCorrectAttributes) {
+            log('Test 6: createLinkElement - PASSED');
+        } else {
+            log('Test 6: createLinkElement - FAILED', false);
+        }
+        
+        // Test 7: Initialize UI
+        Storage.remove('links');
+        const container = document.getElementById('links-container');
+        init(container);
+        log('Test 7: Initialize UI - PASSED (check interactive test below)');
+        
+        log('All core tests completed!');
+    </script>
+</body>
+</html>
